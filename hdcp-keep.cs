@@ -8,7 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 [assembly: System.Reflection.AssemblyTitle("hdcp-keep")]
 [assembly: System.Reflection.AssemblyProduct("hdcp-keep")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 AndroPlus")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
 
 [ComImport, Guid("0A15159D-41C7-4456-93E1-284CD61D4E8D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 public interface IOPMVideoOutput {
@@ -30,7 +30,7 @@ public class OpmOutput : IDisposable {
     static readonly Guid GetVirtual   = new Guid("b2075857-3eda-4d5d-88db-748f8c1a0549");
     static readonly Guid GetActual    = new Guid("1957210a-7766-452a-b99a-d27aed54f03a");
     static readonly Guid SetLevel     = new Guid("9bb9327c-4eb5-4727-9f00-b42b0919c0da");
-    const int HDCP = 0x20; // TYPE_ENFORCEMENT_HDCP。従来の 0x8 は 32M2V + Intel iGPU で認証に失敗する
+    const int HDCP = 0x20; // OPM_PROTECTION_TYPE_TYPE_ENFORCEMENT_HDCP
 
     IOPMVideoOutput o; byte[] key; uint statusSeq, cmdSeq;
 
@@ -132,6 +132,8 @@ static class Program {
         if (BitConverter.ToString(mac) != "DF-A6-67-47-DE-9A-E6-30-30-CA-32-61-14-97-C8-27") throw new Exception("CMAC self-test failed");
 
         OpmOutput opm = null;
+        int fails = 0;
+        bool everOn = false;
         while (true) {
             int wait = 5;
             try {
@@ -141,9 +143,16 @@ static class Program {
                 if (isNew || opm.Actual() != 1) {
                     opm.SetHdcp(false); // 要求済みのままだと再度オンにしても無視される
                     opm.SetHdcp(true);
-                    System.Threading.Thread.Sleep(3000);
-                    // 認証失敗のたびに暗転するので、すぐには再試行しない
-                    if (opm.Actual() != 1) { opm.Dispose(); opm = null; wait = 600; }
+                    System.Threading.Thread.Sleep(2000);
+                    if (opm.Actual() == 1) { everOn = true; fails = 0; }
+                    else {
+                        // Intel iGPU + 32M2V では起動後の2回が認証に失敗し、3回目で出力が作り直され、4回目から成功する。
+                        // 間を空けると作業中に暗転するので、すぐに試し切る
+                        opm.Dispose(); opm = null;
+                        if (++fails < 6) wait = 1;
+                        else if (everOn) wait = 600;
+                        else return; // 一度も成功しない環境では、暗転を繰り返さないよう終了する
+                    }
                 }
             } catch { // スリープやモニター切断で出力が破棄されたら取り直す
                 if (opm != null) { opm.Dispose(); opm = null; }

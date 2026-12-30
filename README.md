@@ -25,7 +25,7 @@ hdcp-keepは、Windows標準のOutput Protection Manager (OPM) APIで先にHDCP�
 
 ウィンドウは表示されません。やめるときはショートカットを削除し、タスクマネージャーで `hdcp-keep` を終了します。
 
-> **v1.0.0の不具合:** 認証に失敗すると再試行まで10分待つため、サインインの約10分後に暗転することがあります。上記の動作に直したv1.0.1を、動作確認後に公開します。
+> **v1.0.0の不具合:** 認証に失敗すると再試行まで10分待つため、サインインの約10分後に暗転することがあります。v1.0.1以降に更新してください。
 
 ## 動作環境と制限
 
@@ -52,7 +52,7 @@ On some GPU and monitor combinations, HDCP authentication fails when the browser
 
 **Usage:** download `hdcp-keep.exe` from [Releases](https://github.com/AndroPlus-org/hdcp-keep/releases/latest), put a shortcut to it in `shell:startup`, and sign in again. To remove it, delete the shortcut and end `hdcp-keep` in Task Manager.
 
-**Limits:** primary display only. Tested on a single setup (Windows 11, Intel Core Ultra 7 265 iGPU, INNOCN 32M2V over DisplayPort, Vivaldi 8.1). The screen may blank a few times in the first 10-15 seconds after sign-in, and again if HDCP has to be re-enabled. Known issue in v1.0.0: it waits 10 minutes before retrying, so the screen may blank about 10 minutes after sign-in. v1.0.1 will fix this once verified.
+**Limits:** primary display only. Tested on a single setup (Windows 11, Intel Core Ultra 7 265 iGPU, INNOCN 32M2V over DisplayPort, Vivaldi 8.1). The screen may blank a few times in the first 10-15 seconds after sign-in, and again if HDCP has to be re-enabled. Known issue in v1.0.0: it waits 10 minutes before retrying, so the screen may blank about 10 minutes after sign-in. Fixed in v1.0.1.
 
 ## License
 
